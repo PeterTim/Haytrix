@@ -1,11 +1,14 @@
 # Builds the release files into .build\release: Haytrix.scr, zip, installer, SHA256SUMS.txt
 param(
-    [string]$Version = "0.0.0",
+    [string]$Version, # default: <Version> from Haytrix.csproj
     [string]$InnoVersion = "6.7.3"
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
+if (-not $Version) {
+    $Version = ([xml](Get-Content "$root\src\Haytrix.csproj" -Raw)).SelectSingleNode("//Version").InnerText
+}
 $publish = Join-Path $root ".build\publish\release"
 $out = Join-Path $root ".build\release"
 $inno = Join-Path $root ".build\tools\innosetup-$InnoVersion"

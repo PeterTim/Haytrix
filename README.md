@@ -34,10 +34,10 @@ Remove-Item $env:TEMP\HaytrixWebView2 -Recurse -Force
 Needs the [.NET SDK 10+](https://dotnet.microsoft.com/download).
 
 ```powershell
-.\Scripts\build.ps1 -Version 1.0.0
+.\Scripts\build.ps1
 ```
 
-The screensaver, zip, installer and checksums are written to `.build\release\`. The script downloads the Inno Setup compiler from NuGet on first run.
+The version comes from `<Version>` in `src\Haytrix.csproj`; pass `-Version 1.2.3` to override it. The screensaver, zip, installer and checksums are written to `.build\release\`. The script downloads the Inno Setup compiler from NuGet on first run.
 
 To build and install in one step, run `.\Scripts\install.ps1` as administrator.
 
