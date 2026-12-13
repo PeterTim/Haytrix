@@ -3,14 +3,28 @@ namespace Haytrix;
 internal static class Program
 {
     /// <summary>
-    ///  The main entry point for the application.
+    ///  Windows starts a screensaver with one of these arguments:
+    ///  /s - run full screen, /c[:hwnd] - show settings, /p hwnd - draw the small preview.
     /// </summary>
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
-        // To customize application configuration such as set high DPI settings or default font,
-        // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+
+        var mode = args.Length > 0 ? args[0].ToLowerInvariant() : "/s";
+
+        if (mode.StartsWith("/p"))
+        {
+            // No preview: without this the settings dialog would launch the full screen version.
+            return;
+        }
+
+        if (mode.StartsWith("/c"))
+        {
+            MessageBox.Show("Haytrix has no settings.", "Haytrix", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
         Application.Run(new ScreenSaverForm());
     }
 }

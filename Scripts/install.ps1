@@ -1,3 +1,4 @@
-﻿dotnet publish src\Haytrix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish\
-Copy-Item publish\Haytrix.exe C:\Windows\System32\Haytrix.scr -Force
-Copy-Item publish\WebView2Loader.dll C:\Windows\System32\ -Force
+# Run as administrator
+$ErrorActionPreference = "Stop"
+& "$PSScriptRoot\build.ps1"
+Copy-Item "$PSScriptRoot\..\.build\release\Haytrix.scr" C:\Windows\System32\ -Force

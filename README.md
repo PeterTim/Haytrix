@@ -2,60 +2,54 @@
 
 <img width="1176" height="732" alt="image" src="https://github.com/user-attachments/assets/331d2da1-fc4c-4b82-9e7d-9ee007b7d2f9" />
 
-A Matrix-style screensaver built with .NET 9 WinForms + WebView2. Features falling characters from the Armenian alphabet instead of the classic Japanese katakana.
+A Matrix-style screensaver built with .NET 10 WinForms + WebView2. Features falling characters from the Armenian alphabet instead of the classic Japanese katakana.
 
 ## Requirements
 
-- Windows 10/11
-- [.NET SDK 9+](https://dotnet.microsoft.com/download) (for building)
-- Microsoft Edge or [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (usually already installed)
-
-## Build (Publish)
-
-```powershell
-dotnet publish src\Haytrix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish\
-```
-
-The `.build\publish\win-x64\` folder will contain two required files:
-
-| File | Purpose |
-|---|---|
-| `Haytrix.exe` | Main application |
-| `WebView2Loader.dll` | Native WebView2 library |
-
-The remaining files (`.pdb`, `.xml`, `runtimes\` folder) can be deleted.
+- Windows 10/11, 64-bit
+- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (usually already installed)
 
 ## Installation
 
-### Step 1 — Copy files to System32
+Download from [Releases](https://github.com/PeterTim/Haytrix/releases):
 
-```powershell
-Copy-Item .build\publish\win-x64\Haytrix.exe C:\Windows\System32\Haytrix.scr -Force
-Copy-Item .build\publish\win-x64\WebView2Loader.dll    C:\Windows\System32\ -Force
-```
+- **`Haytrix-<version>-setup.exe`**: run it. At the end it opens Screen Saver Settings with Haytrix selected.
+- **`Haytrix-<version>-win-x64.zip`**: copy `Haytrix.scr` to `C:\Windows\System32` (needs administrator rights), then right-click it → **Install**.
 
-> The `.scr` extension is the Windows screensaver format. Both files must be in the same folder.
-
-### Step 2 — Install via Explorer
-
-Right-click `C:\Windows\System32\Haytrix.scr` → **Install**
-
-The Screen Saver Settings dialog will open with the screensaver already selected.
-
-### Alternative: install via registry (no GUI)
-
-```powershell
-reg add "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE     /t REG_SZ /d "C:\Windows\System32\Haytrix.scr" /f
-reg add "HKCU\Control Panel\Desktop" /v ScreenSaveActive  /t REG_SZ /d "1" /f
-reg add "HKCU\Control Panel\Desktop" /v ScreenSaveTimeOut /t REG_SZ /d "300" /f
-```
-
-`ScreenSaveTimeOut` — idle time in seconds before the screensaver starts (300 = 5 minutes).
+The files are not code-signed, so Windows SmartScreen may show a warning: choose **More info** → **Run anyway**. To check a download, compare `Get-FileHash <file>` with `SHA256SUMS.txt` from the release.
 
 ## Uninstall
 
+Installed with setup: **Settings → Apps → Haytrix Screen Saver → Uninstall**.
+
+Installed from the zip, in an administrator PowerShell:
+
 ```powershell
 Remove-Item C:\Windows\System32\Haytrix.scr -Force
-Remove-Item C:\Windows\System32\WebView2Loader.dll -Force
 Remove-Item $env:TEMP\HaytrixWebView2 -Recurse -Force
 ```
+
+## Build
+
+Needs the [.NET SDK 10+](https://dotnet.microsoft.com/download).
+
+```powershell
+.\Scripts\build.ps1 -Version 1.0.0
+```
+
+The screensaver, zip, installer and checksums are written to `.build\release\`. The script downloads the Inno Setup compiler from NuGet on first run.
+
+To build and install in one step, run `.\Scripts\install.ps1` as administrator.
+
+### Release
+
+Pushing a `v*` tag builds the same files on GitHub Actions and publishes them as a release:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+## License
+
+[MIT](LICENSE)
