@@ -37,7 +37,7 @@
 
         const chars = 'ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ0123456789';
         const charArray = chars.split('');
-        const fontSize = 19;
+        const fontSize = window.innerWidth < 400 ? 7 : 19; // smaller in the settings preview
         let columns = Math.floor(canvas.width / fontSize);
         let drops = Array(columns).fill(1);
         let lastChars = Array(columns).fill(null);

@@ -1,27 +1,78 @@
 ﻿namespace Haytrix;
 
 using System.IO;
+using System.Runtime.InteropServices;
 
 using Microsoft.Web.WebView2.Core;
 
 public partial class ScreenSaverForm : Form
 {
-    public ScreenSaverForm()
+    // Window of the settings dialog to draw the preview in, or zero when running full screen.
+    private readonly IntPtr previewParent;
+
+    private bool IsPreview => previewParent != IntPtr.Zero;
+
+    public ScreenSaverForm(IntPtr previewParent = default)
     {
+        this.previewParent = previewParent;
+
         InitializeComponent();
 
         FormBorderStyle = FormBorderStyle.None;     // No border/title bar
-        WindowState = FormWindowState.Maximized;    // Maximized (covers taskbar on most setups)
-        TopMost = true;                             // Stay on top
 
-        // For true kiosk (cover taskbar completely)
-        Bounds = Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 800, 600);
+        if (IsPreview)
+        {
+            TopLevel = false;                       // A child window, see CreateParams
+            AutoScaleMode = AutoScaleMode.None;
+            Enabled = false;                        // The preview takes no input or focus
+            GetClientRect(previewParent, out var rect);
+            StartPosition = FormStartPosition.Manual;
+            Bounds = new Rectangle(0, 0, rect.Right, rect.Bottom);
+
+            // Exit when the settings dialog is closed or another screensaver is selected.
+            var parentCheck = new System.Windows.Forms.Timer { Interval = 250 };
+            parentCheck.Tick += (_, _) => { if (!IsWindow(previewParent)) Environment.Exit(0); };
+            parentCheck.Start();
+        }
+        else
+        {
+            WindowState = FormWindowState.Maximized;    // Maximized (covers taskbar on most setups)
+            TopMost = true;                             // Stay on top
+
+            // For true kiosk (cover taskbar completely)
+            Bounds = Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 800, 600);
+        }
 
         // Initialize WebView2
 
         webView21.Dock = DockStyle.Fill; // Fill the form
+        webView21.DefaultBackgroundColor = Color.Black; // No white flash while loading
 
         InitializeWebViewAsync();
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            if (IsPreview)
+            {
+                cp.Parent = previewParent;
+            }
+            return cp;
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetClientRect(IntPtr hWnd, out RECT rect);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindow(IntPtr hWnd);
+
+    private struct RECT
+    {
+        public int Left, Top, Right, Bottom;
     }
 
     private async void InitializeWebViewAsync()
@@ -35,7 +86,8 @@ public partial class ScreenSaverForm : Form
         webView21.CoreWebView2.Settings.IsScriptEnabled = true;
 
         // Inject script to exit on any keyboard or (significant) mouse activity.
-        await webView21.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(@"
+        // The preview must not react to the mouse moving over it.
+        if (!IsPreview) await webView21.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(@"
                 (function () {
                     var origin = null;
                     function exit() { window.chrome.webview.postMessage('exit'); }

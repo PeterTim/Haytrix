@@ -15,7 +15,12 @@ internal static class Program
 
         if (mode.StartsWith("/p"))
         {
-            // No preview: without this the settings dialog would launch the full screen version.
+            // The handle comes as "/p 1234" or "/p:1234".
+            var handle = mode.Length > 3 ? mode[3..] : args.ElementAtOrDefault(1);
+            if (long.TryParse(handle, out var hwnd) && hwnd != 0)
+            {
+                Application.Run(new ScreenSaverForm((IntPtr)hwnd));
+            }
             return;
         }
 
